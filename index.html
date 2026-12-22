@@ -1,15 +1,676 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>AnimeVerse - Watch Anime</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #0b0b12;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+
+        /* Navigation Bar */
+
+        header {
+            background: #14141e;
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ff6500;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        nav a {
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #ff6500;
+        }
+
+        .search {
+            padding: 12px 18px;
+            background: #252532;
+            border: 1px solid #383845;
+            border-radius: 25px;
+            color: white;
+            outline: none;
+            width: 200px;
+        }
+
+        .search:focus {
+            border-color: #ff6500;
+        }
+
+        .login {
+            background: #ff6500;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+
+        .hero {
+            min-height: 580px;
+            display: flex;
+            align-items: center;
+            padding: 60px 6%;
+            background:
+                linear-gradient(
+                    90deg,
+                    #0b0b12 5%,
+                    rgba(11, 11, 18, 0.85) 35%,
+                    rgba(11, 11, 18, 0.15) 100%
+                ),
+                url('https://cdn.myanimelist.net/images/anime/1286/99889.jpg');
+            background-size: cover;
+            background-position: center 30%;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #ff6500;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 75px);
+            margin-bottom: 20px;
+        }
+
+        .details {
+            color: #ffb36b;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .hero p {
+            color: #c8c8d0;
+            line-height: 1.8;
+            font-size: 17px;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #ff6500;
+            padding: 15px 28px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #e45300;
+            transform: translateY(-3px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ff6500;
+            color: #ff6500;
+        }
+
+        .btn-outline:hover {
+            background: #ff6500;
+            color: white;
+        }
+
+        /* Anime Categories */
+
+        .categories {
+            padding: 30px 5%;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+        }
+
+        .categories a {
+            background: #1c1c28;
+            padding: 12px 25px;
+            border-radius: 25px;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+
+        .categories a:hover,
+        .categories .active {
+            background: #ff6500;
+        }
+
+        /* Anime Sections */
+
+        .section {
+            padding: 35px 5%;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            font-size: 28px;
+            border-left: 5px solid #ff6500;
+            padding-left: 12px;
+        }
+
+        .section-heading a {
+            color: #ff6500;
+            font-size: 14px;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(170px, 1fr));
+            gap: 22px;
+        }
+
+        /* Anime Cards */
+
+        .anime-card {
+            background: #171722;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            transition: 0.35s;
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(255, 101, 0, 0.25);
+        }
+
+        .poster {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            display: block;
+            transition: 0.5s;
+        }
+
+        .anime-card:hover img {
+            transform: scale(1.08);
+        }
+
+        .rating {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffc107;
+            padding: 7px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff6500;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .anime-card:hover .play-icon {
+            opacity: 1;
+        }
+
+        .anime-info {
+            padding: 16px;
+        }
+
+        .anime-info h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .anime-info p {
+            font-size: 13px;
+            color: #a2a2b0;
+            line-height: 1.6;
+        }
+
+        /* Subscription Section */
+
+        .subscription {
+            margin: 40px 5%;
+            padding: 50px 25px;
+            text-align: center;
+            border-radius: 15px;
+            background: linear-gradient(
+                135deg, #26170e, #171722
+            );
+            border: 1px solid #663419;
+        }
+
+        .subscription h2 {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .subscription p {
+            color: #bcbcc8;
+            margin-bottom: 25px;
+        }
+
+        /* Footer */
+
+        footer {
+            background: #14141e;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+
+        footer p {
+            color: #9999a5;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        /* Animation */
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 768px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero {
+                min-height: 500px;
+                padding: 40px 5%;
+            }
+
+            .anime-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .poster img {
+                height: 240px;
+            }
+
+            .section-heading h2 {
+                font-size: 22px;
+            }
+
+            .search {
+                width: 170px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-  <div style="width: 100%;height: 60px;background-color: blue;">
+    <!-- Navigation -->
 
-  </div>
-    
+    <header>
+        <a href="#" class="logo">
+            Anime<span>Verse</span>
+        </a>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#trending">Trending</a>
+            <a href="#popular">Popular</a>
+            <a href="#categories">Genres</a>
+            <a href="#subscription">Subscription</a>
+        </nav>
+
+        <input
+            type="search"
+            class="search"
+            placeholder="Search anime..."
+        >
+
+        <a href="#" class="login">Login</a>
+    </header>
+
+    <!-- Featured Anime -->
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <span class="tag">FEATURED ANIME</span>
+
+            <h1>Demon Slayer</h1>
+
+            <div class="details">
+                ★ 8.7 &nbsp; | &nbsp; Action
+                &nbsp; | &nbsp; Fantasy
+                &nbsp; | &nbsp; HD
+            </div>
+
+            <p>
+                Follow Tanjiro Kamado on an extraordinary
+                journey to become a demon slayer and save
+                his sister Nezuko. Discover a world of
+                adventure, powerful enemies and unforgettable
+                characters.
+            </p>
+
+            <div class="buttons">
+                <a href="#trending" class="btn">
+                    ▶ Watch Now
+                </a>
+
+                <a href="#" class="btn btn-outline">
+                    + My List
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Categories -->
+
+    <div class="categories" id="categories">
+        <a href="#trending" class="active">All Anime</a>
+        <a href="#">Action</a>
+        <a href="#">Adventure</a>
+        <a href="#">Fantasy</a>
+        <a href="#">Romance</a>
+        <a href="#">Comedy</a>
+        <a href="#">Horror</a>
+        <a href="#">Sci-Fi</a>
+        <a href="#">Drama</a>
+    </div>
+
+    <!-- Trending Anime -->
+
+    <section class="section" id="trending">
+
+        <div class="section-heading">
+            <h2>Trending Anime</h2>
+            <a href="#popular">View All →</a>
+        </div>
+
+        <div class="anime-grid">
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/1286/99889.jpg"
+                         alt="Demon Slayer">
+                    <span class="rating">★ 8.7</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Demon Slayer</h3>
+                    <p>Action • Fantasy</p>
+                    <p>26 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+                         alt="Attack on Titan">
+                    <span class="rating">★ 8.9</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Attack on Titan</h3>
+                    <p>Action • Drama</p>
+                    <p>25 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+                         alt="Jujutsu Kaisen">
+                    <span class="rating">★ 8.6</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Jujutsu Kaisen</h3>
+                    <p>Action • Supernatural</p>
+                    <p>24 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+                         alt="One Piece">
+                    <span class="rating">★ 8.7</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>One Piece</h3>
+                    <p>Adventure • Fantasy</p>
+                    <p>1000+ Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/13/17405.jpg"
+                         alt="Naruto Shippuden">
+                    <span class="rating">★ 8.3</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Naruto Shippuden</h3>
+                    <p>Action • Adventure</p>
+                    <p>500 Episodes • HD</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Popular Anime -->
+
+    <section class="section" id="popular">
+
+        <div class="section-heading">
+            <h2>Popular Anime</h2>
+            <a href="#trending">View All →</a>
+        </div>
+
+        <div class="anime-grid">
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/9/9453.jpg"
+                         alt="Death Note">
+                    <span class="rating">★ 8.6</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Death Note</h3>
+                    <p>Mystery • Thriller</p>
+                    <p>37 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/12/76049.jpg"
+                         alt="One Punch Man">
+                    <span class="rating">★ 8.5</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>One Punch Man</h3>
+                    <p>Action • Comedy</p>
+                    <p>12 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/10/78745.jpg"
+                         alt="My Hero Academia">
+                    <span class="rating">★ 7.9</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>My Hero Academia</h3>
+                    <p>Action • Superhero</p>
+                    <p>13 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/2/73248.jpg"
+                         alt="Dragon Ball Super">
+                    <span class="rating">★ 7.5</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Dragon Ball Super</h3>
+                    <p>Action • Adventure</p>
+                    <p>131 Episodes • HD</p>
+                </div>
+            </div>
+
+            <div class="anime-card">
+                <div class="poster">
+                    <img src="https://cdn.myanimelist.net/images/anime/1764/126627.jpg"
+                         alt="Chainsaw Man">
+                    <span class="rating">★ 8.5</span>
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="anime-info">
+                    <h3>Chainsaw Man</h3>
+                    <p>Action • Fantasy</p>
+                    <p>12 Episodes • HD</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Subscription -->
+
+    <section class="subscription" id="subscription">
+        <span class="tag">PREMIUM MEMBERSHIP</span>
+
+        <h2>Unlimited Anime. No Limits.</h2>
+
+        <p>
+            Enjoy premium anime, HD streaming and
+            an ad-free experience.
+        </p>
+
+        <a href="#" class="btn">
+            Subscribe Now — ₹199/month
+        </a>
+    </section>
+
+    <!-- Footer -->
+
+    <footer>
+        <a href="#" class="logo">
+            Anime<span>Verse</span>
+        </a>
+
+        <p>
+            Home &nbsp; | &nbsp; About Us &nbsp; |
+            &nbsp; Contact &nbsp; | &nbsp; Privacy Policy
+        </p>
+
+        <p>
+            © 2026 AnimeVerse. All Rights Reserved.
+        </p>
+    </footer>
+
 </body>
 </html>
